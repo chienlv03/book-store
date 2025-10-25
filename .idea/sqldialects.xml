@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/services/customer-service/src/main/java/com/chien/bookstore/repository/ProfileRepository.java" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/services/customer-service/src/main/java/com/chien/bookstore/repository/UserRepositoryImpl.java" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/services/customer-service/src/main/resources/db/migration/V1__create_user_table.sql" dialect="GenericSQL" />
+  </component>
+</project>
