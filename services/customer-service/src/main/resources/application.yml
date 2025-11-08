@@ -8,8 +8,8 @@ server:
   port: 8080
 spring:
   datasource:
-    username: user
-    password: password
+    username: admin
+    password: admin
     url: jdbc:postgresql://localhost:5432/user_db
     driver-class-name: org.postgresql.Driver
   jpa:

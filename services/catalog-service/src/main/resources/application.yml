@@ -6,16 +6,19 @@ spring:
     name: catalog-service
   data:
     mongodb:
-      uri: mongodb://admin:admin@localhost:27017/catalog_db?authSource=admin
+      uri: mongodb://admin:admin@localhost:27017/catalog_db?authSource=admin&socketTimeoutMS=60000&connectTimeoutMS=30000
     redis:
       port: 6379
       host: localhost
       password: admin
+      database: 0
   kafka:
     bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    topic:
+      book-catalog-event: book.catalog.event
 
 minio:
   url: http://localhost:9000

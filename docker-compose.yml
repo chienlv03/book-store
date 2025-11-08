@@ -1,17 +1,18 @@
 version: '3.8'
 
 services:
-  postgres:
-    container_name: user-postgres-service
+  user-postgres:
+    container_name: user-postgres
     image: postgres:17
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - user-postgres-data:/var/lib/postgresql/data
     networks:
       - book-store-network
     restart: unless-stopped
@@ -76,14 +77,14 @@ services:
     networks:
       - book-store-network
     healthcheck:
-      test: [ "CMD", "mongo", "--eval", "db.adminCommand('ping')" ]
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
       interval: 10s
       timeout: 5s
       retries: 3
 
   redis:
     image: redis:7
-    container_name: catalog_redis
+    container_name: redis-book-store
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -102,7 +103,7 @@ services:
 
   redisinsight:
     image: redis/redisinsight:latest
-    container_name: catalog_redis_insight
+    container_name: redis_insight
     restart: unless-stopped
     ports:
       - "5540:5540"
@@ -150,7 +151,7 @@ services:
     networks:
       - book-store-network
     healthcheck:
-      test: [ "CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list" ]
+      test: [ "CMD", "kafka-topics", "--bootstrap-server", "localhost:29092", "--list" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -175,29 +176,50 @@ services:
       timeout: 10s
       retries: 3
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
-    container_name: catalog_elasticsearch
-    restart: always
+#  elasticsearch:
+#    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
+#    container_name: catalog_elasticsearch
+#    restart: always
+#    environment:
+#      - discovery.type=single-node
+#      - xpack.security.enabled=false
+#      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+#    ports:
+#      - "9200:9200"
+#      - "9300:9300"
+#    volumes:
+#      - es-data:/usr/share/elasticsearch/data
+#    networks:
+#      - book-store-network
+#    healthcheck:
+#      test: [ "CMD", "curl", "-f", "http://localhost:9200/_cluster/health" ]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 3
+
+  inventory-postgres:
+    image: postgres:17
+    container_name: inventory-postgres
     environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: inventory_db
+      TZ: Asia/Ho_Chi_Minh
     ports:
-      - "9200:9200"
-      - "9300:9300"
+      - "5433:5432"
     volumes:
-      - es-data:/usr/share/elasticsearch/data
+      - inventory-postgres-data:/var/lib/postgresql/data
     networks:
       - book-store-network
+    restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9200/_cluster/health" ]
-      interval: 30s
-      timeout: 10s
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER}" ]
+      interval: 10s
+      timeout: 5s
       retries: 3
 
 volumes:
-  postgres-data:
+  user-postgres-data:
   keycloak-data:
   minio-data:
   mongo-data:
@@ -205,8 +227,8 @@ volumes:
   redisinsight-data:
   zookeeper-data:
   kafka-data:
-  es-data:
-
+#  es-data:
+  inventory-postgres-data:
 
 networks:
   book-store-network:
